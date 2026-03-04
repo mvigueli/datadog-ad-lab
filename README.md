@@ -1,35 +1,37 @@
-# Datadog Agent Lab — Active Directory + Azure
+# Datadog Agent Lab — Active Directory (Azure · AWS · GCP)
 
 Lab completo para aprender a instalar y configurar el Datadog Agent
-en un servidor Windows unido a Active Directory, usando infraestructura
-en Azure creada con Terraform.
+en un servidor Windows unido a Active Directory. La infraestructura
+se puede desplegar en **Azure**, **AWS** o **GCP** usando Terraform.
 
 ---
 
-## Arquitectura
+## Arquitectura (igual en las tres nubes)
 
 ```
-Azure East US  ·  Resource Group: rg-ddlab-lab
+VNet/VPC  10.0.0.0/16
 │
-└── VNet: vnet-ddlab (10.0.0.0/16)
-    │
-    ├── snet-servers (10.0.1.0/24)
-    │   ├── vm-dc01     (10.0.1.4)  Domain Controller · ddlab.local
-    │   └── vm-ddagent  (10.0.1.5)  Member Server     · Datadog Agent aquí
-    │
-    └── AzureBastionSubnet (10.0.2.0/27)
-        └── Azure Bastion  →  RDP seguro desde el browser
+└── Subnet servers  10.0.1.0/24
+    ├── vm-dc01     (10.0.1.4)  Domain Controller · ddlab.local
+    └── vm-ddagent  (10.0.1.5)  Member Server     · Datadog Agent aquí
 ```
 
 > El Datadog Agent se instala en **vm-ddagent** (member server),
-> **NO en el Domain Controller**. Ver [docs/00-arquitectura.md](docs/00-arquitectura.md)
-> para entender por qué.
+> **NO en el Domain Controller**. Ver [docs/00-arquitectura.md](docs/00-arquitectura.md).
+
+### Acceso remoto a las VMs (sin exponer RDP a internet)
+
+| Nube  | Método              | Notas                                             |
+|-------|---------------------|---------------------------------------------------|
+| Azure | Azure Bastion       | Recurso dedicado incluido en el Terraform         |
+| AWS   | SSM Fleet Manager   | IAM role con `AmazonSSMManagedInstanceCore`       |
+| GCP   | IAP + gcloud tunnel | `gcloud compute start-iap-tunnel` en puerto 3389  |
 
 ---
 
 ## Objetivos de aprendizaje
 
-1. Crear infraestructura Windows + AD en Azure con Terraform
+1. Desplegar infraestructura Windows + AD con Terraform (Azure / AWS / GCP)
 2. Promover un Domain Controller y crear un dominio desde cero
 3. Entender qué permisos necesita el usuario de servicio de Datadog
 4. Unir un servidor Windows al dominio (domain join)
@@ -44,84 +46,110 @@ Azure East US  ·  Resource Group: rg-ddlab-lab
 datadog-ad-lab/
 ├── README.md
 │
-├── terraform/                    # Infraestructura Azure (IaC)
-│   ├── main.tf                   Resource Group + Provider
-│   ├── variables.tf              Variables de entrada
-│   ├── outputs.tf                IPs, nombres y next steps
-│   ├── network.tf                VNet, subnets, NSG, Bastion
-│   ├── vm-dc01.tf                VM Domain Controller
-│   ├── vm-ddagent.tf             VM Member Server
-│   └── terraform.tfvars.example  Variables de ejemplo
+├── terraform/
+│   ├── azure/                        # Infraestructura Azure
+│   │   ├── main.tf                   Provider + Resource Group
+│   │   ├── variables.tf
+│   │   ├── outputs.tf
+│   │   ├── network.tf                VNet, subnets, NSG, Bastion
+│   │   ├── vm-dc01.tf
+│   │   ├── vm-ddagent.tf
+│   │   └── terraform.tfvars.example
+│   │
+│   ├── aws/                          # Infraestructura AWS
+│   │   ├── main.tf                   Provider
+│   │   ├── variables.tf
+│   │   ├── outputs.tf
+│   │   ├── network.tf                VPC, subnet, SG, IAM (SSM)
+│   │   ├── ec2-dc01.tf
+│   │   ├── ec2-ddagent.tf
+│   │   └── terraform.tfvars.example
+│   │
+│   └── gcp/                          # Infraestructura GCP
+│       ├── main.tf                   Provider
+│       ├── variables.tf
+│       ├── outputs.tf
+│       ├── network.tf                VPC, subnet, firewall, Cloud NAT
+│       ├── vm-dc01.tf
+│       ├── vm-ddagent.tf
+│       └── terraform.tfvars.example
 │
-├── docs/                         # Guías paso a paso
-│   ├── 00-arquitectura.md        Diagrama y decisiones de diseño
-│   ├── 01-deploy-azure.md        Terraform init/plan/apply
-│   ├── 02-setup-dc.md            Promover DC y crear dominio
-│   ├── 03-create-ad-user.md      Crear cuenta svc-datadog en AD
-│   ├── 04-join-member-server.md  Unir vm-ddagent al dominio
+├── docs/                             # Guías paso a paso
+│   ├── 00-arquitectura.md            Diagrama y decisiones de diseño
+│   ├── 01-deploy-azure.md            Terraform init/plan/apply (Azure)
+│   ├── 02-setup-dc.md                Promover DC y crear dominio
+│   ├── 03-create-ad-user.md          Crear cuenta svc-datadog en AD
+│   ├── 04-join-member-server.md      Unir vm-ddagent al dominio
 │   ├── 05-permisos-member-server.md  Permisos locales (detallado)
 │   ├── 06-instalar-agente-manual.md  Instalación del Datadog Agent
-│   └── 07-troubleshooting.md     Problemas frecuentes
+│   └── 07-troubleshooting.md         Problemas frecuentes
 │
 ├── scripts/
-│   ├── dc/                       Scripts para ejecutar EN el DC
-│   │   ├── 01-promote-dc.ps1     Install-ADDSForest
-│   │   └── 02-create-ad-user.ps1 Crear svc-datadog en AD
-│   └── member/                   Scripts para ejecutar EN vm-ddagent
-│       ├── 01-join-domain.ps1    Add-Computer + verificación DNS
+│   ├── dc/                           Scripts para ejecutar EN el DC
+│   │   ├── 01-promote-dc.ps1         Install-ADDSForest
+│   │   └── 02-create-ad-user.ps1     Crear svc-datadog en AD
+│   └── member/                       Scripts para ejecutar EN vm-ddagent
+│       ├── 01-join-domain.ps1        Add-Computer + verificación DNS
 │       ├── 02-set-local-permissions.ps1  Grupos + WMI + secedit
-│       └── 03-install-agent.ps1  Descarga + MSI silencioso
+│       └── 03-install-agent.ps1      Descarga + MSI silencioso
 │
-├── config/datadog/               Configuraciones del agente
-│   ├── datadog.yaml              Config principal
-│   ├── active_directory.yaml     Integración AD (LDAP)
-│   ├── win32_event_log.yaml      Windows Event Log
-│   └── windows_perf_counters.yaml  Performance Counters
+├── config/datadog/                   Configuraciones del agente
+│   ├── datadog.yaml
+│   ├── active_directory.yaml
+│   ├── win32_event_log.yaml
+│   └── windows_perf_counters.yaml
 │
 └── tests/
-    ├── verify-permissions.ps1    Verifica los 4 permisos
-    └── verify-agent.ps1          Verifica instalación y conectividad
+    ├── verify-permissions.ps1        Verifica los 4 permisos
+    └── verify-agent.ps1              Verifica instalación y conectividad
 ```
 
 ---
 
 ## Inicio rápido
 
-### Pre-requisitos
-- Azure CLI instalado y autenticado (`az login`)
-- Terraform >= 1.5
-- API Key de Datadog (https://app.datadoghq.com/organization-settings/api-keys)
-
-### Flujo completo (6 pasos)
+### 1. Elegir nube y desplegar infraestructura
 
 ```bash
-# 1. Desplegar infraestructura en Azure
-cd terraform
+# Azure
+cd terraform/azure
 cp terraform.tfvars.example terraform.tfvars
-# Editar terraform.tfvars con tu password
+# Editar terraform.tfvars con tu subscription y password
+terraform init && terraform apply
+
+# AWS
+cd terraform/aws
+cp terraform.tfvars.example terraform.tfvars
+# Editar terraform.tfvars con tu password (las credenciales AWS van en env vars o ~/.aws/credentials)
+terraform init && terraform apply
+
+# GCP
+cd terraform/gcp
+cp terraform.tfvars.example terraform.tfvars
+# Editar terraform.tfvars con tu project_id y password
 terraform init && terraform apply
 ```
 
+### 2–6. Configurar el dominio e instalar el agente
+
 ```powershell
-# 2. En vm-dc01 (via Azure Bastion):
+# 2. En vm-dc01 — promover a Domain Controller:
 .\scripts\dc\01-promote-dc.ps1 -DomainName "ddlab.local"
 # El servidor se reinicia automáticamente
 
-# 3. En vm-dc01 (tras el reinicio, como DDLAB\azureadmin):
-.\scripts\dc\02-create-ad-user.ps1 -Password "DatadogSvc!2024"
-```
+# 3. En vm-dc01 (tras reinicio) — crear usuario de servicio:
+.\scripts\dc\02-create-ad-user.ps1 -Password "M0n1t0rLab2026!"
 
-```powershell
-# 4. En vm-ddagent (via Azure Bastion):
+# 4. En vm-ddagent — unir al dominio:
 .\scripts\member\01-join-domain.ps1 -DomainAdmin "DDLAB\azureadmin" -DomainPassword "TuPass"
 # El servidor se reinicia automáticamente
 
-# 5. En vm-ddagent (tras el reinicio, como DDLAB\azureadmin):
+# 5. En vm-ddagent (tras reinicio) — asignar permisos:
 .\scripts\member\02-set-local-permissions.ps1 -Domain "DDLAB"
 .\tests\verify-permissions.ps1 -Username "DDLAB\svc-datadog"
 
-# 6. Instalar el Datadog Agent
-.\scripts\member\03-install-agent.ps1 -ApiKey "TU_API_KEY" -ServicePassword "DatadogSvc!2024"
+# 6. Instalar el Datadog Agent:
+.\scripts\member\03-install-agent.ps1 -ApiKey "TU_API_KEY" -ServicePassword "M0n1t0rLab2026!"
 ```
 
 ---
@@ -139,7 +167,9 @@ Guía detallada: [docs/05-permisos-member-server.md](docs/05-permisos-member-ser
 
 ---
 
-## Costo estimado del lab en Azure
+## Costo estimado del lab
+
+### Azure (East US)
 
 | Recurso | Costo/hora |
 |---|---|
@@ -148,7 +178,25 @@ Guía detallada: [docs/05-permisos-member-server.md](docs/05-permisos-member-ser
 | Azure Bastion Basic | ~$0.190 |
 | **Total** | **~$0.28/hora** |
 
-Eliminar al terminar: `terraform destroy`
+### AWS (us-east-1)
+
+| Recurso | Costo/hora |
+|---|---|
+| dc01 (t3.medium) | ~$0.042 |
+| ddagent (t3.medium) | ~$0.042 |
+| SSM Fleet Manager | gratis |
+| **Total** | **~$0.08/hora** |
+
+### GCP (us-east1)
+
+| Recurso | Costo/hora |
+|---|---|
+| dc01 (e2-medium) | ~$0.034 |
+| ddagent (e2-medium) | ~$0.034 |
+| Cloud NAT | ~$0.045 |
+| **Total** | **~$0.11/hora** |
+
+> Siempre eliminar al terminar: `terraform destroy`
 
 ---
 
@@ -157,7 +205,7 @@ Eliminar al terminar: `terraform destroy`
 | Doc | Descripción |
 |---|---|
 | [00-arquitectura.md](docs/00-arquitectura.md) | Diagrama de la solución y decisiones |
-| [01-deploy-azure.md](docs/01-deploy-azure.md) | Desplegar con Terraform |
+| [01-deploy-azure.md](docs/01-deploy-azure.md) | Desplegar con Terraform (Azure) |
 | [02-setup-dc.md](docs/02-setup-dc.md) | Configurar el Domain Controller |
 | [03-create-ad-user.md](docs/03-create-ad-user.md) | Crear usuario svc-datadog |
 | [04-join-member-server.md](docs/04-join-member-server.md) | Unir vm-ddagent al dominio |

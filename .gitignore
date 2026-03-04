@@ -1,32 +1,31 @@
 # ─────────────────────────────────────────────────────────────
-# Terraform
+# Terraform — all clouds (azure/, aws/, gcp/)
 # ─────────────────────────────────────────────────────────────
 
-# Contiene passwords reales — NUNCA commitear
-terraform/terraform.tfvars
+# Contains real passwords — NEVER commit
+terraform/*/terraform.tfvars
 
-# Providers descargados (binarios grandes, se regeneran con terraform init)
-terraform/.terraform/
+# Downloaded providers (large binaries, regenerated with terraform init)
+terraform/*/.terraform/
 
-# State files — contienen información sensible de la infraestructura
-terraform/terraform.tfstate
-terraform/terraform.tfstate.backup
+# State files — contain sensitive infrastructure information
+terraform/*/terraform.tfstate
+terraform/*/terraform.tfstate.backup
 
-# Archivos de crash
-terraform/crash.log
-terraform/crash.*.log
+# Crash logs
+terraform/*/crash.log
+terraform/*/crash.*.log
+
+# Plan files (may contain sensitive data)
+terraform/*.tfplan
+terraform/*/*.tfplan
 
 # Override files
-terraform/override.tf
-terraform/override.tf.json
-terraform/*_override.tf
+terraform/*/override.tf
 terraform/*_override.tf.json
 
-# Plan files (pueden contener datos sensibles)
-terraform/*.tfplan
-
 # ─────────────────────────────────────────────────────────────
-# Sistema operativo
+# Operating System
 # ─────────────────────────────────────────────────────────────
 
 # macOS
@@ -42,14 +41,14 @@ Desktop.ini
 *~
 
 # ─────────────────────────────────────────────────────────────
-# Logs y temporales
+# Logs and temp files
 # ─────────────────────────────────────────────────────────────
 *.log
 *.tmp
 *.temp
 
 # ─────────────────────────────────────────────────────────────
-# Editores
+# Editors
 # ─────────────────────────────────────────────────────────────
 .vscode/settings.json
 .idea/

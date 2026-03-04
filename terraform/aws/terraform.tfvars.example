@@ -1,0 +1,27 @@
+# ─────────────────────────────────────────────────────────────
+# terraform/aws/terraform.tfvars.example
+# ─────────────────────────────────────────────────────────────
+# Copy this file as terraform.tfvars and adjust values:
+#
+#   cp terraform.tfvars.example terraform.tfvars
+#
+# IMPORTANT: terraform.tfvars is in .gitignore because
+# it contains the administrator password.
+# ─────────────────────────────────────────────────────────────
+
+# AWS region
+region = "us-east-1"
+
+# Resource name prefix (no spaces, max 6 chars)
+prefix = "ddlab"
+
+# Administrator password (min 12 chars, uppercase + lowercase + number + symbol)
+# Note: must NOT contain the domain name or account names as substrings
+admin_password = "ChangeMe!2024#Lab"
+
+# EC2 instance type (t3.medium = 2vCPU / 4GB RAM)
+vm_size = "t3.medium"
+
+# Active Directory domain
+domain_name    = "ddlab.local"
+domain_netbios = "DDLAB"
