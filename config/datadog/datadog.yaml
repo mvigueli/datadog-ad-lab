@@ -1,0 +1,105 @@
+## Datadog Agent - Configuración Principal
+## Archivo: C:\ProgramData\Datadog\datadog.yaml
+##
+## INSTRUCCIONES:
+## 1. Reemplazar TU_API_KEY con tu API key real
+## 2. Ajustar el hostname y site según tu entorno
+## 3. Copiar a C:\ProgramData\Datadog\datadog.yaml
+
+# ─────────────────────────────────────────────────────────────
+# AUTENTICACIÓN Y CONECTIVIDAD
+# ─────────────────────────────────────────────────────────────
+
+## API Key de Datadog (REQUERIDO)
+api_key: TU_API_KEY_AQUI
+
+## Sitio de Datadog
+## Opciones: datadoghq.com (US1), datadoghq.eu (EU1),
+##           us3.datadoghq.com, us5.datadoghq.com, ap1.datadoghq.com
+site: datadoghq.com
+
+# ─────────────────────────────────────────────────────────────
+# IDENTIFICACIÓN DEL HOST
+# ─────────────────────────────────────────────────────────────
+
+## Hostname (por defecto usa el nombre del equipo de Windows)
+## Recomendado: usar el FQDN para hosts en dominio
+## hostname: mi-servidor.corp.local
+
+## Tags que se aplicarán a TODAS las métricas de este host
+tags:
+  - env:lab
+  - role:domain-controller  # cambiar según el rol del servidor
+  - team:infraestructura
+  - project:datadog-ad-lab
+
+# ─────────────────────────────────────────────────────────────
+# LOGS
+# ─────────────────────────────────────────────────────────────
+
+## Habilitar recolección de logs
+logs_enabled: true
+
+# ─────────────────────────────────────────────────────────────
+# APM / TRACES
+# ─────────────────────────────────────────────────────────────
+
+apm_config:
+  ## Deshabilitar APM si no se necesita (ahorra recursos)
+  enabled: false
+
+# ─────────────────────────────────────────────────────────────
+# PROCESS MONITORING
+# ─────────────────────────────────────────────────────────────
+
+process_config:
+  ## Habilitar monitoreo de procesos
+  process_collection:
+    enabled: true
+  ## Recolectar containers (deshabilitar si no hay Docker)
+  container_collection:
+    enabled: false
+
+# ─────────────────────────────────────────────────────────────
+# NETWORK PERFORMANCE MONITORING (NPM)
+# ─────────────────────────────────────────────────────────────
+
+## Deshabilitar NPM si no es necesario
+network_config:
+  enabled: false
+
+# ─────────────────────────────────────────────────────────────
+# PROXY (si aplica en tu entorno corporativo)
+# ─────────────────────────────────────────────────────────────
+
+## Descomentar si tienes proxy corporativo
+# proxy:
+#   http: http://proxy.corp.local:8080
+#   https: http://proxy.corp.local:8080
+#   no_proxy:
+#     - localhost
+#     - 127.0.0.1
+#     - .corp.local
+
+# ─────────────────────────────────────────────────────────────
+# LOGGING DEL AGENTE
+# ─────────────────────────────────────────────────────────────
+
+## Nivel de log del agente
+## Opciones: trace, debug, info, warn, error, critical, off
+log_level: info
+
+## Ruta del log (por defecto en Windows)
+# log_file: C:\ProgramData\Datadog\logs\agent.log
+
+# ─────────────────────────────────────────────────────────────
+# CHECKS HABILITADOS
+# ─────────────────────────────────────────────────────────────
+
+## Intervalo de colección en segundos (por defecto: 15)
+# min_collection_interval: 15
+
+## Deshabilitar checks específicos si no se necesitan
+# ignore_autoconf:
+#   - redisdb
+#   - mysql

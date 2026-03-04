@@ -1,0 +1,91 @@
+## Integración Windows Event Log para Datadog Agent
+## Archivo destino: C:\ProgramData\Datadog\conf.d\win32_event_log.d\conf.yaml
+##
+## IMPORTANTE: logs_enabled: true debe estar en datadog.yaml
+
+logs:
+
+  ## ── Log del Sistema ──────────────────────────────────────
+  - type: windows_event
+    channel_path: System
+    source: windows.events
+    service: windows-system
+    ## Solo recolectar warning, error, critical (no information)
+    filters:
+      level: warning
+    tags:
+      - "channel:system"
+      - "env:lab"
+
+  ## ── Log de Aplicaciones ──────────────────────────────────
+  - type: windows_event
+    channel_path: Application
+    source: windows.events
+    service: windows-application
+    filters:
+      level: warning
+    tags:
+      - "channel:application"
+      - "env:lab"
+
+  ## ── Log de Seguridad (Auditoría) ─────────────────────────
+  ## Solo eventos críticos de seguridad para no saturar
+  - type: windows_event
+    channel_path: Security
+    source: windows.events
+    service: windows-security
+    filters:
+      ## Event IDs de seguridad importantes:
+      ## 4624 = Logon exitoso
+      ## 4625 = Logon fallido (importante para detectar ataques)
+      ## 4648 = Logon explícito (runas)
+      ## 4672 = Privilegios especiales asignados
+      ## 4720 = Cuenta de usuario creada
+      ## 4722 = Cuenta habilitada
+      ## 4723 = Intento de cambio de password
+      ## 4724 = Admin cambia password
+      ## 4725 = Cuenta deshabilitada
+      ## 4726 = Cuenta eliminada
+      ## 4728 = Miembro añadido a grupo global
+      ## 4732 = Miembro añadido a grupo local
+      ## 4738 = Cuenta de usuario modificada
+      ## 4740 = Cuenta bloqueada
+      ## 4756 = Miembro añadido a grupo universal
+      ## 4767 = Cuenta desbloqueada
+      ## 4771 = Kerberos pre-autenticación fallida
+      ## 4776 = DC validó credenciales
+      event_id:
+        - 4625  # Logon fallido
+        - 4648  # Logon explícito
+        - 4720  # Usuario creado
+        - 4725  # Usuario deshabilitado
+        - 4726  # Usuario eliminado
+        - 4740  # Cuenta bloqueada
+        - 4771  # Kerberos pre-auth fallida
+    tags:
+      - "channel:security"
+      - "env:lab"
+
+  ## ── Active Directory Domain Services (solo DCs) ──────────
+  - type: windows_event
+    channel_path: "Directory Service"
+    source: windows.events
+    service: active-directory
+    filters:
+      level: warning
+    tags:
+      - "channel:directory-service"
+      - "role:domain-controller"
+      - "env:lab"
+
+  ## ── DNS Server (solo servidores DNS) ─────────────────────
+  ## Descomentar si el servidor tiene el rol DNS
+  # - type: windows_event
+  #   channel_path: "DNS Server"
+  #   source: windows.events
+  #   service: windows-dns
+  #   filters:
+  #     level: warning
+  #   tags:
+  #     - "channel:dns"
+  #     - "env:lab"

@@ -1,0 +1,161 @@
+## Integración Windows Performance Counters para Datadog Agent
+## Archivo destino: C:\ProgramData\Datadog\conf.d\windows_performance_counters.d\conf.yaml
+##
+## Captura métricas de rendimiento de Windows y Active Directory
+## via Performance Monitor (perfmon)
+
+init_config: {}
+
+instances:
+
+  ## ── Sistema Operativo ─────────────────────────────────────
+  - name: windows_system
+    counters:
+
+      ## CPU
+      - name: "Processor(_Total)\\% Processor Time"
+        metric_name: windows.cpu.usage
+        type: gauge
+
+      - name: "Processor(_Total)\\% Interrupt Time"
+        metric_name: windows.cpu.interrupt_time
+        type: gauge
+
+      ## Memoria
+      - name: "Memory\\Available MBytes"
+        metric_name: windows.memory.available_mb
+        type: gauge
+
+      - name: "Memory\\% Committed Bytes In Use"
+        metric_name: windows.memory.committed_pct
+        type: gauge
+
+      - name: "Memory\\Pages/sec"
+        metric_name: windows.memory.pages_per_sec
+        type: rate
+
+      - name: "Memory\\Page Faults/sec"
+        metric_name: windows.memory.page_faults_per_sec
+        type: rate
+
+      ## Disco - Sistema
+      - name: "PhysicalDisk(_Total)\\% Disk Time"
+        metric_name: windows.disk.time_pct
+        type: gauge
+
+      - name: "PhysicalDisk(_Total)\\Disk Reads/sec"
+        metric_name: windows.disk.reads_per_sec
+        type: rate
+
+      - name: "PhysicalDisk(_Total)\\Disk Writes/sec"
+        metric_name: windows.disk.writes_per_sec
+        type: rate
+
+      - name: "PhysicalDisk(_Total)\\Avg. Disk Queue Length"
+        metric_name: windows.disk.queue_length
+        type: gauge
+
+      ## Red
+      - name: "Network Interface(*)\\Bytes Total/sec"
+        metric_name: windows.network.bytes_total_per_sec
+        type: rate
+
+      - name: "Network Interface(*)\\Packets Received/sec"
+        metric_name: windows.network.packets_received_per_sec
+        type: rate
+
+      - name: "Network Interface(*)\\Packets Sent/sec"
+        metric_name: windows.network.packets_sent_per_sec
+        type: rate
+
+      ## Contexto del sistema
+      - name: "System\\Context Switches/sec"
+        metric_name: windows.system.context_switches_per_sec
+        type: rate
+
+      - name: "System\\Processor Queue Length"
+        metric_name: windows.system.processor_queue_length
+        type: gauge
+
+    tags:
+      - "env:lab"
+      - "component:os"
+
+  ## ── Active Directory (NTDS) ───────────────────────────────
+  ## Solo disponible en Domain Controllers
+  - name: active_directory_ntds
+    counters:
+
+      ## LDAP
+      - name: "NTDS\\LDAP Successful Binds/sec"
+        metric_name: windows.ad.ldap.binds_per_sec
+        type: rate
+
+      - name: "NTDS\\LDAP Searches/sec"
+        metric_name: windows.ad.ldap.searches_per_sec
+        type: rate
+
+      - name: "NTDS\\LDAP UDP operations/sec"
+        metric_name: windows.ad.ldap.udp_ops_per_sec
+        type: rate
+
+      - name: "NTDS\\LDAP Client Sessions"
+        metric_name: windows.ad.ldap.client_sessions
+        type: gauge
+
+      - name: "NTDS\\LDAP Writes/sec"
+        metric_name: windows.ad.ldap.writes_per_sec
+        type: rate
+
+      ## Autenticación
+      - name: "NTDS\\Kerberos Authentications/sec"
+        metric_name: windows.ad.kerberos.auth_per_sec
+        type: rate
+
+      - name: "NTDS\\NTLM Authentications/sec"
+        metric_name: windows.ad.ntlm.auth_per_sec
+        type: rate
+
+      ## Replicación
+      - name: "NTDS\\DRA Inbound Bytes Total/sec"
+        metric_name: windows.ad.replication.inbound_bytes_per_sec
+        type: rate
+
+      - name: "NTDS\\DRA Outbound Bytes Total/sec"
+        metric_name: windows.ad.replication.outbound_bytes_per_sec
+        type: rate
+
+      - name: "NTDS\\DRA Pending Replication Operations"
+        metric_name: windows.ad.replication.pending_ops
+        type: gauge
+
+      ## Base de datos AD (NTDS.dit)
+      - name: "NTDS\\DS % Writes from SAM"
+        metric_name: windows.ad.database.writes_from_sam_pct
+        type: gauge
+
+      - name: "NTDS\\DS Threads in Use"
+        metric_name: windows.ad.threads_in_use
+        type: gauge
+
+    tags:
+      - "env:lab"
+      - "role:domain-controller"
+      - "component:active-directory"
+
+  ## ── DNS Server ────────────────────────────────────────────
+  ## Descomentar si el servidor tiene el rol DNS
+  # - name: windows_dns
+  #   counters:
+  #     - name: "DNS\\Total Query Received/sec"
+  #       metric_name: windows.dns.queries_per_sec
+  #       type: rate
+  #     - name: "DNS\\Total Response Sent/sec"
+  #       metric_name: windows.dns.responses_per_sec
+  #       type: rate
+  #     - name: "DNS\\Caching Memory"
+  #       metric_name: windows.dns.cache_memory_bytes
+  #       type: gauge
+  #   tags:
+  #     - "env:lab"
+  #     - "role:dns-server"

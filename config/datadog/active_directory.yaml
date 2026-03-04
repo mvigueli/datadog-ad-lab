@@ -1,0 +1,52 @@
+## Integración Active Directory para Datadog Agent
+## Archivo destino: C:\ProgramData\Datadog\conf.d\active_directory.d\conf.yaml
+##
+## Métricas recolectadas:
+##   - active_directory.ldap.bind_time
+##   - active_directory.ldap.successful_binds
+##   - active_directory.ldap.searches
+##   - active_directory.replication.*
+##   - active_directory.dra.*
+
+init_config: {}
+
+instances:
+
+  ## ── Instancia principal: DC local ────────────────────────
+  - host: localhost
+    port: 389       # LDAP estándar | 636 para LDAPS
+    ## Si usas LDAPS (puerto 636), descomentar:
+    # use_ssl: true
+    # tls_verify: true
+    # tls_ca_cert: C:\certs\corp-ca.pem
+
+    ## Credenciales del usuario de binding
+    ## Puede ser:
+    ##   - DN completo: CN=svc-datadog,OU=ServiceAccounts,DC=corp,DC=local
+    ##   - Formato DOMINIO\usuario: CORP\svc-datadog
+    ##   - UPN: svc-datadog@corp.local
+    bind_dn: "CN=svc-datadog,OU=ServiceAccounts,DC=corp,DC=local"
+    bind_password: "TU_PASSWORD_AQUI"
+
+    ## Base DN para búsquedas
+    base_dn: "DC=corp,DC=local"
+
+    ## Timeout en segundos
+    timeout: 5
+
+    ## Tags para esta instancia
+    tags:
+      - "domain:corp.local"
+      - "dc:local"
+      - "env:lab"
+
+  ## ── Instancia secundaria: DC remoto (opcional) ───────────
+  # - host: dc02.corp.local
+  #   port: 389
+  #   bind_dn: "CN=svc-datadog,OU=ServiceAccounts,DC=corp,DC=local"
+  #   bind_password: "TU_PASSWORD_AQUI"
+  #   base_dn: "DC=corp,DC=local"
+  #   tags:
+  #     - "domain:corp.local"
+  #     - "dc:dc02"
+  #     - "env:lab"

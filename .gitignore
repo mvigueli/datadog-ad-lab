@@ -1,0 +1,57 @@
+# ─────────────────────────────────────────────────────────────
+# Terraform
+# ─────────────────────────────────────────────────────────────
+
+# Contiene passwords reales — NUNCA commitear
+terraform/terraform.tfvars
+
+# Providers descargados (binarios grandes, se regeneran con terraform init)
+terraform/.terraform/
+
+# State files — contienen información sensible de la infraestructura
+terraform/terraform.tfstate
+terraform/terraform.tfstate.backup
+
+# Archivos de crash
+terraform/crash.log
+terraform/crash.*.log
+
+# Override files
+terraform/override.tf
+terraform/override.tf.json
+terraform/*_override.tf
+terraform/*_override.tf.json
+
+# Plan files (pueden contener datos sensibles)
+terraform/*.tfplan
+
+# ─────────────────────────────────────────────────────────────
+# Sistema operativo
+# ─────────────────────────────────────────────────────────────
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# Linux
+*~
+
+# ─────────────────────────────────────────────────────────────
+# Logs y temporales
+# ─────────────────────────────────────────────────────────────
+*.log
+*.tmp
+*.temp
+
+# ─────────────────────────────────────────────────────────────
+# Editores
+# ─────────────────────────────────────────────────────────────
+.vscode/settings.json
+.idea/
+*.swp
+*.swo

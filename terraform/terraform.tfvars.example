@@ -1,0 +1,30 @@
+# ─────────────────────────────────────────────────────────────
+# terraform.tfvars.example
+# ─────────────────────────────────────────────────────────────
+# Copia este archivo como terraform.tfvars y ajusta los valores
+#
+#   cp terraform.tfvars.example terraform.tfvars
+#
+# IMPORTANTE: terraform.tfvars está en .gitignore porque
+# contiene la password del administrador.
+# ─────────────────────────────────────────────────────────────
+
+# Password del administrador local de las VMs
+# Requisitos: min 12 chars, mayúsc + minúsc + número + símbolo
+admin_password = "ChangeMe!2024#Lab"
+
+# Prefijo para nombrar recursos (sin espacios, máx 6 chars)
+prefix = "ddlab"
+
+# Región Azure
+location = "eastus"
+
+# Usuario admin de las VMs
+admin_username = "azureadmin"
+
+# Nombre del dominio AD
+domain_name    = "ddlab.local"
+domain_netbios = "DDLAB"
+
+# Tamaño de VM (Standard_B2s = 2vCPU / 4GB RAM)
+vm_size = "Standard_B2s"
